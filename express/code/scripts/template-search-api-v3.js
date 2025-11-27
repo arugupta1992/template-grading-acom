@@ -70,7 +70,15 @@ function formatFilterString(filters) {
   } = filters;
   let str = '';
   if (premium && premium !== 'all') {
-    str += `&filters=licensingCategory==${premium.toLowerCase() === 'false' ? 'free' : 'premium'}`;
+    // Complexity level filtering: simple, standard, moderate, advance
+    const complexityLevels = ['simple', 'standard', 'moderate', 'advance'];
+    const premiumLower = premium.toLowerCase();
+    if (complexityLevels.includes(premiumLower)) {
+      str += `&filters=complexityLevel==${premiumLower}`;
+    } else {
+      // Backward compatibility with old premium/free logic
+      str += `&filters=licensingCategory==${premiumLower === 'false' ? 'free' : 'premium'}`;
+    }
   }
   if (animated && animated !== 'all' && !behaviors) {
     str += `&filters=behaviors==${animated.toLowerCase() === 'false' ? 'still' : 'animated'}`;
@@ -115,7 +123,14 @@ export function gatherPageImpression(searchProps) {
 
   let statusFilter = 'all';
   if (filters.premium && filters.premium !== 'all') {
-    statusFilter = filters.premium.toLowerCase() === 'false' ? 'free' : 'premium';
+    const complexityLevels = ['simple', 'standard', 'moderate', 'advance'];
+    const premiumLower = filters.premium.toLowerCase();
+    if (complexityLevels.includes(premiumLower)) {
+      statusFilter = premiumLower;
+    } else {
+      // Backward compatibility with old premium/free logic
+      statusFilter = premiumLower === 'false' ? 'free' : 'premium';
+    }
   }
 
   let typeFilter = 'all';

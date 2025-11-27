@@ -138,6 +138,12 @@ export default async function decorate(el) {
   };
   if (el.classList.contains('still-only')) props.filters.behaviors = 'still';
   if (el.classList.contains('animated-only')) props.filters.behaviors = 'animated';
+  // Complexity level filters
+  if (el.classList.contains('simple-only')) props.filters.premium = 'simple';
+  if (el.classList.contains('standard-only')) props.filters.premium = 'standard';
+  if (el.classList.contains('moderate-only')) props.filters.premium = 'moderate';
+  if (el.classList.contains('advance-only')) props.filters.premium = 'advance';
+  // Backward compatibility with premium/free filters
   if (el.classList.contains('free-only')) props.filters.premium = 'false';
   if (el.classList.contains('premium-only')) props.filters.premium = 'true';
 

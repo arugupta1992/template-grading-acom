@@ -484,12 +484,15 @@ async function attachFreeInAppPills(block) {
 
 async function makeTemplateFunctions() {
   const [templateFilterPremium, templateFilterPremiumIcons, templateFilterAnimated, templateFilterAnimatedIcons, templateXSort, templateXSortIcons] = await replaceKeyArray(['template-filter-premium', 'template-filter-premium-icons', 'template-filter-animated', 'template-filter-animated-icons', 'template-x-sort', 'template-x-sort-icons'], getConfig());
+  const defaultComplexityPlaceholders = '{"Simple": "simple", "Standard": "standard", "Moderate": "moderate", "Advance": "advance"}';
+  // Use new complexity levels on localhost or when placeholder is not found
+  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   const functions = {
     premium: {
-      placeholders: JSON.parse(templateFilterPremium !== 'template filter premium' ? templateFilterPremium : '{}'),
+      placeholders: JSON.parse(isLocalhost || templateFilterPremium === 'template filter premium' ? defaultComplexityPlaceholders : templateFilterPremium),
       elements: {},
-      icons: (templateFilterPremiumIcons !== 'template filter premium icons' ? templateFilterPremiumIcons.replace(/\s/g, '')?.split(',') : undefined)
-        || ['template-premium-and-free', 'template-free', 'template-premium'],
+      icons: (templateFilterPremiumIcons !== 'template filter premium icons' && !isLocalhost ? templateFilterPremiumIcons.replace(/\s/g, '')?.split(',') : undefined)
+        || ['template-simple', 'template-standard', 'template-moderate', 'template-advance'],
     },
     animated: {
       placeholders: JSON.parse(templateFilterAnimated !== 'template filter animated' ? templateFilterAnimated : '{}'),
