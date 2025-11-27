@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
+  <g id="template-moderate">
+    <circle cx="9" cy="9" r="7" fill="none" stroke="#000" stroke-width="2"/>
+    <rect x="4" y="11" width="2.5" height="4" rx="0.5" fill="#000"/>
+    <rect x="7.75" y="9" width="2.5" height="6" rx="0.5" fill="#000"/>
+    <rect x="11.5" y="7" width="2.5" height="8" rx="0.5" fill="#000"/>
+  </g>
+</svg>
+
