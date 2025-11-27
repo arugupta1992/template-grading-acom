@@ -67,7 +67,7 @@ async function populateHeadingPlaceholder(locale, props) {
 
   if (grammarTemplate) {
     grammarTemplate = grammarTemplate
-      .replace('{{quantity}}', props.fallbackMsg ? '0' : templateCount)
+      .replace('{{quantity}}', '') // Remove template count from UI
       .replace('{{Type}}', heading)
       .replace('{{type}}', lowerCaseHeading);
     if (locale.replace('/', '') === 'fr') {

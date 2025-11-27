@@ -154,8 +154,8 @@ async function formatHeadingPlaceholder(props) {
   if (toolBarHeading) {
     if (variant.includes('print')) {
       toolBarHeading = toolBarHeading
-        .replace('{{quantity}}', props.fallbackMsg ? '0' : templateCount)
-        .replace('quantity', props.fallbackMsg ? '0' : templateCount)
+        .replace('{{quantity}}', '') // Remove template count from UI
+        .replace('quantity', '') // Remove template count from UI
         .replace('{{Type}}', props['toolbar-Heading'])
         .replace('{{type}}', props['toolbar-Heading']);
       if (region === 'fr') {
@@ -170,8 +170,8 @@ async function formatHeadingPlaceholder(props) {
       }
     } else {
       toolBarHeading = toolBarHeading
-        .replace('{{quantity}}', props.fallbackMsg ? '0' : templateCount)
-        .replace('quantity', props.fallbackMsg ? '0' : templateCount)
+        .replace('{{quantity}}', '') // Remove template count from UI
+        .replace('quantity', '') // Remove template count from UI
         .replace('{{Type}}', titleCase(getMetadata('short-title') || getMetadata('q') || getMetadata('topics') || ''))
         .replace('{{type}}', getMetadata('short-title') || getMetadata('q') || getMetadata('topics') || '');
       if (region === 'fr') {
@@ -981,7 +981,8 @@ async function redrawTemplates(block, props, toolBar) {
 
   await decorateNewTemplates(block, props, { reDrawMasonry: !block.classList.contains(TWO_ROW) });
 
-  heading.textContent = heading.textContent.replace(`${currentTotal}`, props.total.toLocaleString('en-US'));
+  // Remove count update - keeping heading as is
+  // heading.textContent = heading.textContent.replace(`${currentTotal}`, props.total.toLocaleString('en-US'));
   updateOptionsStatus(block, props, toolBar);
   if (block.querySelectorAll('.template').length <= 0) {
     const $viewButtons = toolBar.querySelectorAll('.view-toggle-button');
