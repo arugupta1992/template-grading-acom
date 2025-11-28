@@ -363,8 +363,21 @@ async function updateNonBladeContent(main) {
     }
   }
 
-  if (browseByCat && !['yes', 'true', 'on', 'Y'].includes(getMetadata('show-browse-by-category'))) {
+  // if (browseByCat && !['yes', 'true', 'on', 'Y'].includes(getMetadata('show-browse-by-category'))) {
+  //   browseByCat.remove();
+  // }
+  if (browseByCat) {
     browseByCat.remove();
+  }
+  const stickyPromoBar = main.querySelector('.sticky-promo-bar');
+  const ribbonBanner = main.querySelector('.ribbon-banner');
+
+  if (stickyPromoBar) {
+    stickyPromoBar.remove();
+  }
+
+  if (ribbonBanner) {
+    ribbonBanner.remove();
   }
 }
 

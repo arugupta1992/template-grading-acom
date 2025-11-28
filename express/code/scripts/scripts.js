@@ -442,6 +442,10 @@ const listenAlloy = () => {
 
   await loadArea();
 
+  document.querySelectorAll('.sticky-promo-bar, .ribbon-banner').forEach((banner) => {
+    banner.remove();
+  });
+
   const { fixIcons } = await import('./utils.js');
   document.querySelectorAll('.section>.text').forEach((block) => fixIcons(block));
 
