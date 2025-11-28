@@ -387,8 +387,17 @@ const listenAlloy = () => {
 
   getMetadata('footer-source') || document.head.append(createTag('meta', { name: 'footer-source', content: '/federal/footer/footer' }));
 
-  const adobeHomeRedirect = createTag('meta', { name: 'adobe-home-redirect', content: 'on' });
-  document.head.append(adobeHomeRedirect);
+  const isLocalDev = window.location.hostname === 'localhost'
+    || window.location.hostname === '127.0.0.1'
+    || window.location.hostname.startsWith('192.168.')
+    || window.location.hostname.startsWith('10.')
+    || window.location.hostname.endsWith('.local')
+    || new URLSearchParams(window.location.search).get('dev') === 'true';
+
+  if (!isLocalDev) {
+    const adobeHomeRedirect = createTag('meta', { name: 'adobe-home-redirect', content: 'on' });
+    document.head.append(adobeHomeRedirect);
+  }
 
   const googleLoginRedirect = createTag('meta', { name: 'google-login', content: 'desktop' });
   document.head.append(googleLoginRedirect);
@@ -438,6 +447,11 @@ const listenAlloy = () => {
     if (meta.content && meta.content.includes('--none--')) {
       meta.remove();
     }
+  });
+
+  // Initialize template grading integration if dev=true
+  import('./template-grading-inject.js').then((mod) => {
+    mod.initTemplateGrading();
   });
 
   await loadArea();

@@ -1199,7 +1199,8 @@ function toggleMasonryView(block, props, button, toggleButtons) {
   const ratios = props.placeholderFormat;
   const width = getPlaceholderWidth(block);
 
-  if (ratios[1]) {
+  // Safety check for placeholder and ratios
+  if (placeholder && ratios && Array.isArray(ratios) && ratios[1]) {
     const height = (ratios[1] / ratios[0]) * width;
     placeholder.style = `height: ${height - 21}px`;
     if (width / height > 1.3) {

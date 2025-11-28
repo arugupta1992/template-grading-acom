@@ -394,6 +394,119 @@ export async function fetchTemplatesCategoryCount(props, tasks) {
 
 export async function fetchTemplates(props) {
   ({ getConfig } = await import(`${getLibs()}/utils/utils.js`));
+  
+  // Check for ?dev=true parameter to use template-grading API
+  const urlParams = new URLSearchParams(window.location.search);
+  const useDev = urlParams.get('dev') === 'true';
+  
+  if (useDev) {
+    console.log('🎨 Using Template Grading API with dev=true');
+    // Use template-grading API
+    const { searchTemplates } = await import('./template-grading-service.js');
+    
+    // Get query from props or use default "resume"
+    const query = props.filters?.tasks?.replace(/[()]/g, '') || 'resume';
+    console.log('📝 Query extracted:', query);
+    
+    // Initialize global complexity map for dev mode
+    if (!window.templateComplexityMap) {
+      window.templateComplexityMap = new Map();
+    }
+    
+    try {
+      console.log('🔄 Fetching templates from template-grading API...');
+      const templates = await searchTemplates(query);
+      console.log('✅ Received templates:', templates.length);
+      
+      if (!templates || templates.length === 0) {
+        console.warn('⚠️ No templates returned from API');
+        return { response: null, fallbackMsg: 'No templates found' };
+      }
+      
+      // Convert template-grading format to expected format with ALL required properties
+      const convertedItems = templates.map((template, index) => {
+        // Store complexity in global map for later badge injection
+        if (window.templateComplexityMap) {
+          window.templateComplexityMap.set(template.id, template.complexity);
+        }
+        
+        return {
+          id: template.id,
+          title: `${query} Template ${index + 1}`,
+          status: 'approved', // Required by isValidTemplate
+          branchURL: template.redirectionUrl,
+          customLinks: {
+            branchUrl: template.redirectionUrl, // Required by isValidTemplate
+          },
+          assetType: 'Webpage_Template', // Required by isValidTemplate
+          behaviors: ['still'], // Required by isValidTemplate - static templates
+          _links: {
+            // Required by isValidTemplate
+            'http://ns.adobe.com/adobecloud/rel/rendition': {
+              href: template.thumbnail,
+              replace: () => template.thumbnail, // Add replace method
+            },
+            'http://ns.adobe.com/adobecloud/rel/component': {
+              href: template.thumbnail,
+              replace: () => template.thumbnail, // Add replace method
+            },
+          },
+          pages: [{
+            rendition: {
+              image: {
+                thumbnail: {
+                  componentId: template.id,
+                  href: template.thumbnail,
+                },
+              },
+            },
+          }],
+          rendition: {
+            href: template.thumbnail,
+          },
+          licensingCategory: 'free', // Always free in dev mode - no premium icons
+          metadata: {
+            complexity: template.complexity,
+          },
+          // Add dimensions for proper rendering
+          width: template.width || 800,
+          height: template.height || 1000,
+        };
+      });
+      
+      console.log('✅ Converted items:', convertedItems.length);
+      console.log('📋 First converted item sample:', {
+        id: convertedItems[0]?.id,
+        status: convertedItems[0]?.status,
+        hasCustomLinks: !!convertedItems[0]?.customLinks?.branchUrl,
+        hasLinks: !!convertedItems[0]?._links,
+        assetType: convertedItems[0]?.assetType,
+        behaviors: convertedItems[0]?.behaviors,
+      });
+      
+      // Ensure props has placeholderFormat for template-x rendering
+      if (!props.placeholderFormat || !Array.isArray(props.placeholderFormat)) {
+        console.log('⚙️ Setting default placeholderFormat: [800, 1000]');
+        props.placeholderFormat = [800, 1000]; // Default portrait format
+      }
+      
+      return {
+        response: {
+          metadata: {
+            totalHits: convertedItems.length,
+          },
+          items: convertedItems,
+        },
+        fallbackMsg: null,
+      };
+    } catch (error) {
+      console.error('❌ Failed to fetch from template-grading API:', error);
+      console.error('Error details:', error.message, error.stack);
+      return { response: null, fallbackMsg: 'Failed to load templates' };
+    }
+  }
+  
+  // Default behavior
   // api rejects 10000+
   const start = parseInt(props.start, 10);
   if (Number.isInteger(start) && start > 9999) {
