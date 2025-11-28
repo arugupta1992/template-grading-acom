@@ -1,11 +1,5 @@
-/* Template Grading Style Injection */
-/* Injects template-grading styles when dev=true */
-
 let stylesInjected = false;
 
-/**
- * Injects template-grading CSS into the page
- */
 export function injectTemplateGradingStyles() {
   if (stylesInjected) return;
   
@@ -16,24 +10,18 @@ export function injectTemplateGradingStyles() {
   
   console.log('🎨 Injecting Template Grading styles...');
   
-  // Create link element to load the CSS
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = '/express/code/blocks/template-grading/template-grading.css';
   document.head.appendChild(link);
   
-  // Also add some custom styles to adapt template-x to template-grading look
   const style = document.createElement('style');
   style.textContent = `
-    /* Template Grading Integration Styles */
-    
-    /* Hide premium and free icons in dev mode */
     .template-x.dev-mode .icon-premium,
     .template-x.dev-mode .free-tag {
       display: none !important;
     }
     
-    /* Complexity Badge Styling - Same as template-grading */
     .template-x.dev-mode .complexity-badge {
       position: absolute;
       top: 10px;
@@ -50,7 +38,6 @@ export function injectTemplateGradingStyles() {
       text-transform: uppercase;
     }
     
-    /* Complexity Badge Colors - Same as template-grading */
     .template-x.dev-mode .complexity-badge.simple {
       background: #388E3C;
       color: #FFFFFF;
@@ -71,15 +58,11 @@ export function injectTemplateGradingStyles() {
       color: #FAFAFA;
     }
     
-    /* Ensure dropdowns appear above everything - CRITICAL FIX */
-    
-    /* Reset z-index on template-x to not trap toolbar */
     .template-x,
     .template-x.dev-mode {
       z-index: auto !important;
     }
     
-    /* Toolbar section - highest priority */
     .template-x-toolbar {
       position: sticky !important;
       top: 0 !important;
@@ -92,7 +75,6 @@ export function injectTemplateGradingStyles() {
       z-index: 99999 !important;
     }
     
-    /* Function wrapper (dropdown button container) */
     .function-wrapper {
       position: relative !important;
       z-index: 99999 !important;
@@ -102,7 +84,6 @@ export function injectTemplateGradingStyles() {
       z-index: 999999 !important;
     }
     
-    /* Dropdown panel - must be above everything */
     .function-wrapper .options-wrapper,
     .function-wrapper.active .options-wrapper {
       position: absolute !important;
@@ -111,7 +92,6 @@ export function injectTemplateGradingStyles() {
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
     }
     
-    /* Template grid - keep it below toolbar */
     .template-x-inner-wrapper {
       z-index: 1 !important;
     }
@@ -120,7 +100,6 @@ export function injectTemplateGradingStyles() {
       z-index: 1 !important;
     }
     
-    /* Individual templates */
     .template-x .template,
     .template-x.dev-mode .template {
       z-index: auto !important;
@@ -131,7 +110,6 @@ export function injectTemplateGradingStyles() {
       z-index: auto !important;
     }
     
-    /* Complexity badges - lowest */
     .complexity-badge {
       z-index: 0 !important;
     }
@@ -140,13 +118,11 @@ export function injectTemplateGradingStyles() {
       z-index: 0 !important;
     }
     
-    /* Hide badges when dropdown is open */
     body:has(.function-wrapper.active) .complexity-badge {
       opacity: 0 !important;
       transition: opacity 0.2s ease;
     }
     
-    /* Force hide templates filtered by complexity */
     .template.hidden-by-complexity-filter {
       display: none !important;
       opacity: 0 !important;
@@ -215,7 +191,6 @@ export function injectTemplateGradingStyles() {
       -webkit-backdrop-filter: blur(6px);
     }
     
-    /* Add scrim overlay on hover */
     .template-x.dev-mode .template::before {
       content: '';
       position: absolute;
@@ -232,7 +207,6 @@ export function injectTemplateGradingStyles() {
       opacity: 1;
     }
     
-    /* Responsive adjustments */
     @media (max-width: 900px) {
       .template-x.dev-mode .template-x-inner-wrapper {
         column-width: 160px;
@@ -253,9 +227,6 @@ export function injectTemplateGradingStyles() {
   console.log('✅ Template Grading styles injected');
 }
 
-/**
- * Adds complexity badges to templates
- */
 function addComplexityBadges() {
   const urlParams = new URLSearchParams(window.location.search);
   const useDev = urlParams.get('dev') === 'true';
@@ -263,48 +234,38 @@ function addComplexityBadges() {
   if (!useDev) return;
   if (!window.templateComplexityMap) return;
   
-  // Find all template cards
   const templates = document.querySelectorAll('.template-x.dev-mode .template');
   let badgesAdded = 0;
   
   templates.forEach((template) => {
-    // Skip if badge already exists
     if (template.querySelector('.complexity-badge')) return;
     
-    // Find the image wrapper (where we'll add the badge)
     const imageWrapper = template.querySelector('.still-wrapper .image-wrapper');
     if (!imageWrapper) return;
     
-    // Get template ID from the href
     const templateLink = template.closest('a') || template.querySelector('a');
     if (!templateLink) return;
     
     const href = templateLink.href || templateLink.getAttribute('href');
     if (!href) return;
     
-    // Extract template ID from various possible URL formats
     let templateId = null;
     
-    // Try to find URN in the href
     const urnMatch = href.match(/urn:aaid:sc:VA6C2:[a-f0-9-]+/);
     if (urnMatch) {
       templateId = urnMatch[0];
     }
     
-    // If still no ID, try other patterns
     if (!templateId) {
-      // Maybe it's in a query parameter
       try {
         const url = new URL(href);
         templateId = url.searchParams.get('templateId') || url.searchParams.get('id');
       } catch (e) {
-        // Not a valid URL, skip
       }
     }
     
     if (!templateId) return;
     
-    // Look up complexity from our stored map
     const complexity = window.templateComplexityMap.get(templateId);
     
     if (!complexity) {
@@ -312,12 +273,10 @@ function addComplexityBadges() {
       return;
     }
     
-    // Create badge
     const badge = document.createElement('div');
     badge.className = `complexity-badge ${complexity.toLowerCase()}`;
     badge.textContent = complexity;
     
-    // Add to image wrapper
     imageWrapper.appendChild(badge);
     badgesAdded++;
   });
@@ -327,16 +286,12 @@ function addComplexityBadges() {
   }
 }
 
-/**
- * Adds dev-mode class to template-x blocks when dev=true
- */
 export function markTemplateBlocksAsDev() {
   const urlParams = new URLSearchParams(window.location.search);
   const useDev = urlParams.get('dev') === 'true';
   
   if (!useDev) return;
   
-  // Find all template-x blocks and mark them
   const templateBlocks = document.querySelectorAll('.template-x');
   let markedCount = 0;
   templateBlocks.forEach((block) => {
@@ -350,15 +305,11 @@ export function markTemplateBlocksAsDev() {
     console.log(`🎨 Marked ${markedCount} template-x block(s) as dev-mode`);
   }
   
-  // After marking blocks, add complexity badges
   setTimeout(() => {
     addComplexityBadges();
   }, 500);
 }
 
-/**
- * Hook into existing premium filter buttons to filter by complexity
- */
 function hookExistingComplexityFilters() {
   const urlParams = new URLSearchParams(window.location.search);
   const useDev = urlParams.get('dev') === 'true';
@@ -370,7 +321,6 @@ function hookExistingComplexityFilters() {
   
   console.log('🔍 Looking for existing premium filter wrapper...');
   
-  // Find the existing premium filter options (Simple, Standard, Moderate, Advance)
   const premiumWrapper = document.querySelector('.function-wrapper.function-premium');
   if (!premiumWrapper) {
     console.warn('⚠️ Could not find existing premium filter wrapper');
@@ -380,21 +330,18 @@ function hookExistingComplexityFilters() {
   
   console.log('✅ Found premium wrapper');
   
-  // Check if already hooked
   if (premiumWrapper.hasAttribute('data-complexity-hooked')) {
     console.log('ℹ️ Already hooked, skipping');
     return;
   }
   premiumWrapper.setAttribute('data-complexity-hooked', 'true');
   
-  // Find the options wrapper
   const optionsWrapper = premiumWrapper.querySelector('.options-wrapper');
   if (!optionsWrapper) {
     console.warn('⚠️ No options wrapper found');
     return;
   }
   
-  // Add "All" option at the top if it doesn't exist
   const existingAllOption = Array.from(optionsWrapper.querySelectorAll('.option-button'))
     .find(btn => btn.textContent.trim().toLowerCase() === 'all' || btn.dataset.value === 'all');
   
@@ -407,7 +354,6 @@ function hookExistingComplexityFilters() {
     optionsWrapper.insertBefore(allOption, optionsWrapper.firstChild);
   }
   
-  // Find all option buttons (including the newly added one)
   const optionButtons = optionsWrapper.querySelectorAll('.option-button');
   
   if (optionButtons.length === 0) {
@@ -417,17 +363,15 @@ function hookExistingComplexityFilters() {
   
   console.log(`✅ Found ${optionButtons.length} option buttons`);
   
-  // Map the data-value to complexity name
   const complexityMap = {
     'all': 'All',
     'simple': 'Simple',
     'standard': 'Standard',
     'moderate': 'Moderate',
     'advance': 'Advance',
-    'remove': 'All' // Show all when "remove" is selected
+    'remove': 'All'
   };
   
-  // Add click handlers to filter by complexity
   optionButtons.forEach((option, index) => {
     const optionValue = option.dataset.value;
     const optionText = option.textContent.trim();
@@ -442,46 +386,38 @@ function hookExistingComplexityFilters() {
     
     console.log(`🔗 Hooking "${optionText}" to filter by: ${complexity}`);
     
-    // Add new click handler for complexity filtering
     option.addEventListener('click', (e) => {
       console.log(`🖱️🖱️🖱️ CLICKED: ${optionText} (${complexity}) 🖱️🖱️🖱️`);
       console.log(`🔍 Event target:`, e.target);
       console.log(`🔍 Option element:`, option);
       
-      // Store the selected complexity globally
       window.currentComplexityFilter = complexity;
       
-      // Update the displayed text in the button
       const currentOption = premiumWrapper.querySelector('.current-option');
       if (currentOption) {
         currentOption.textContent = optionText;
         console.log(`✅ Updated button text to: ${optionText}`);
       }
       
-      // Close the dropdown
       const buttonWrapper = premiumWrapper.querySelector('.button-wrapper');
       if (buttonWrapper) {
         buttonWrapper.classList.remove('active');
         console.log('✅ Removed active class from button wrapper');
       }
       
-      // Also hide the options wrapper
       const optionsWrapperElement = premiumWrapper.querySelector('.options-wrapper');
       if (optionsWrapperElement) {
         optionsWrapperElement.style.display = 'none';
         console.log('✅ Hid options wrapper');
         
-        // Show it again after a moment so it can be opened again
         setTimeout(() => {
           optionsWrapperElement.style.display = '';
         }, 300);
       }
       
-      // Remove active class from the wrapper itself
       premiumWrapper.classList.remove('active');
       console.log('✅ Closed dropdown');
       
-      // Execute filtering immediately (don't wait)
       console.log(`⚡⚡⚡ EXECUTING FILTER FOR: ${complexity} ⚡⚡⚡`);
       
       if (complexity === 'All') {
@@ -490,7 +426,6 @@ function hookExistingComplexityFilters() {
         filterTemplatesByComplexity(complexity);
       }
       
-      // Keep enforcing the filter for a few seconds in case something overrides it
       let enforceCount = 0;
       const enforceInterval = setInterval(() => {
         enforceCount++;
@@ -506,32 +441,27 @@ function hookExistingComplexityFilters() {
           console.log('✅ Stopped re-enforcing filter');
         }
       }, 500);
-    }, true); // Use capture phase to ensure we run first
+    }, true);
   });
   
   console.log('🎛️ Successfully hooked into existing filter options!');
   
-  // Set "All" as default on page load
   setTimeout(() => {
     console.log('🔄 Setting "All" as default filter...');
     
-    // Find the "All" option
     const allOption = Array.from(optionButtons).find(btn => 
       btn.dataset.value === 'all' || btn.textContent.trim().toLowerCase() === 'all'
     );
     
     if (allOption) {
-      // Update the button text to show "All"
       const currentOption = premiumWrapper.querySelector('.current-option');
       if (currentOption) {
         currentOption.textContent = 'All';
         console.log('✅ Set button text to "All"');
       }
       
-      // Show all templates
       showAllTemplates();
       
-      // Store as current filter
       window.currentComplexityFilter = 'All';
       
       console.log('✅ Default filter set to "All"');
@@ -541,9 +471,6 @@ function hookExistingComplexityFilters() {
   }, 1000);
 }
 
-/**
- * Filter templates by complexity
- */
 function filterTemplatesByComplexity(complexity) {
   console.log('');
   console.log('═══════════════════════════════════════════');
@@ -558,7 +485,6 @@ function filterTemplatesByComplexity(complexity) {
   console.log('📊 Total templates in map:', window.templateComplexityMap.size);
   console.log('📋 Map contents:', Array.from(window.templateComplexityMap.entries()).slice(0, 3));
   
-  // Try multiple selectors to find templates
   let templates = document.querySelectorAll('.template-x .template');
   
   console.log('📦 Found templates:', templates.length);
@@ -573,7 +499,6 @@ function filterTemplatesByComplexity(complexity) {
   let noIdCount = 0;
   
   templates.forEach((template, index) => {
-    // Try to find the link in multiple ways
     let templateLink = template.closest('a.template-card');
     if (!templateLink) {
       templateLink = template.querySelector('a.template-card');
@@ -588,7 +513,6 @@ function filterTemplatesByComplexity(complexity) {
     if (!templateLink) {
       console.warn(`Template ${index}: No link found`);
       noIdCount++;
-      // Try to keep visible if we can't determine complexity
       template.style.display = '';
       return;
     }
@@ -602,7 +526,6 @@ function filterTemplatesByComplexity(complexity) {
       return;
     }
     
-    // Extract template ID from URL
     const urnMatch = href.match(/urn:aaid:sc:VA6C2:[a-f0-9-]+/);
     if (!urnMatch) {
       console.warn(`Template ${index}: No URN in href:`, href.substring(0, 80));
@@ -621,7 +544,6 @@ function filterTemplatesByComplexity(complexity) {
       return;
     }
     
-    // Filter by complexity
     if (templateComplexity === complexity) {
       template.style.display = 'block';
       template.style.opacity = '1';
@@ -655,7 +577,6 @@ function filterTemplatesByComplexity(complexity) {
     console.log('Debug: First template structure:', templates[0]?.outerHTML.substring(0, 200));
   }
   
-  // Visual verification after a moment
   setTimeout(() => {
     const actuallyVisible = Array.from(templates).filter(t => {
       const style = window.getComputedStyle(t);
@@ -669,9 +590,6 @@ function filterTemplatesByComplexity(complexity) {
   }, 100);
 }
 
-/**
- * Show all templates
- */
 function showAllTemplates() {
   let templates = document.querySelectorAll('.template-x .template');
   
@@ -691,7 +609,6 @@ function showAllTemplates() {
   
   console.log('✅ All templates now visible');
   
-  // Verify first few are actually visible
   setTimeout(() => {
     const visibleCount = Array.from(templates).filter(t => {
       const computed = window.getComputedStyle(t);
@@ -701,9 +618,6 @@ function showAllTemplates() {
   }, 100);
 }
 
-/**
- * Initialize template grading integration
- */
 export function initTemplateGrading() {
   const urlParams = new URLSearchParams(window.location.search);
   const useDev = urlParams.get('dev') === 'true';
@@ -712,29 +626,24 @@ export function initTemplateGrading() {
   
   console.log('🚀 Initializing Template Grading Integration with dev=true');
   
-  // Inject styles
   injectTemplateGradingStyles();
   
-  // Mark blocks as dev-mode
-  // Run after a short delay to ensure blocks are loaded
   setTimeout(() => {
     markTemplateBlocksAsDev();
   }, 100);
   
-  // Hook into existing complexity filters after templates and toolbar are loaded
   setTimeout(() => {
     hookExistingComplexityFilters();
   }, 1500);
   
-  // Also observe for dynamically added blocks with debouncing
   let debounceTimer;
   const observer = new MutationObserver(() => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       markTemplateBlocksAsDev();
-      addComplexityBadges(); // Also add badges to any new templates
-      hookExistingComplexityFilters(); // Ensure filters are hooked
-    }, 500); // Debounce for 500ms
+      addComplexityBadges();
+      hookExistingComplexityFilters();
+    }, 500);
   });
   
   observer.observe(document.body, {
@@ -742,4 +651,3 @@ export function initTemplateGrading() {
     subtree: true,
   });
 }
-
