@@ -146,6 +146,14 @@ export function injectTemplateGradingStyles() {
       transition: opacity 0.2s ease;
     }
     
+    /* Force hide templates filtered by complexity */
+    .template.hidden-by-complexity-filter {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    
     .template-x.dev-mode .template-x-inner-wrapper {
       column-width: 200px;
       column-gap: 18px;
@@ -436,40 +444,111 @@ function hookExistingComplexityFilters() {
     
     // Add new click handler for complexity filtering
     option.addEventListener('click', (e) => {
-      console.log(`🖱️ Clicked: ${optionText} (${complexity})`);
+      console.log(`🖱️🖱️🖱️ CLICKED: ${optionText} (${complexity}) 🖱️🖱️🖱️`);
+      console.log(`🔍 Event target:`, e.target);
+      console.log(`🔍 Option element:`, option);
+      
+      // Store the selected complexity globally
+      window.currentComplexityFilter = complexity;
       
       // Update the displayed text in the button
       const currentOption = premiumWrapper.querySelector('.current-option');
       if (currentOption) {
         currentOption.textContent = optionText;
+        console.log(`✅ Updated button text to: ${optionText}`);
       }
       
       // Close the dropdown
       const buttonWrapper = premiumWrapper.querySelector('.button-wrapper');
       if (buttonWrapper) {
         buttonWrapper.classList.remove('active');
+        console.log('✅ Removed active class from button wrapper');
       }
       
-      // Let the original handler run first, then filter
-      setTimeout(() => {
-        console.log(`⏰ Executing filter for: ${complexity}`);
+      // Also hide the options wrapper
+      const optionsWrapperElement = premiumWrapper.querySelector('.options-wrapper');
+      if (optionsWrapperElement) {
+        optionsWrapperElement.style.display = 'none';
+        console.log('✅ Hid options wrapper');
+        
+        // Show it again after a moment so it can be opened again
+        setTimeout(() => {
+          optionsWrapperElement.style.display = '';
+        }, 300);
+      }
+      
+      // Remove active class from the wrapper itself
+      premiumWrapper.classList.remove('active');
+      console.log('✅ Closed dropdown');
+      
+      // Execute filtering immediately (don't wait)
+      console.log(`⚡⚡⚡ EXECUTING FILTER FOR: ${complexity} ⚡⚡⚡`);
+      
+      if (complexity === 'All') {
+        showAllTemplates();
+      } else {
+        filterTemplatesByComplexity(complexity);
+      }
+      
+      // Keep enforcing the filter for a few seconds in case something overrides it
+      let enforceCount = 0;
+      const enforceInterval = setInterval(() => {
+        enforceCount++;
+        console.log(`🔄 Re-enforcing filter (${enforceCount}/5)...`);
         if (complexity === 'All') {
           showAllTemplates();
         } else {
           filterTemplatesByComplexity(complexity);
         }
-      }, 200); // Increased delay to ensure original handler completes
-    });
+        
+        if (enforceCount >= 5) {
+          clearInterval(enforceInterval);
+          console.log('✅ Stopped re-enforcing filter');
+        }
+      }, 500);
+    }, true); // Use capture phase to ensure we run first
   });
   
   console.log('🎛️ Successfully hooked into existing filter options!');
+  
+  // Set "All" as default on page load
+  setTimeout(() => {
+    console.log('🔄 Setting "All" as default filter...');
+    
+    // Find the "All" option
+    const allOption = Array.from(optionButtons).find(btn => 
+      btn.dataset.value === 'all' || btn.textContent.trim().toLowerCase() === 'all'
+    );
+    
+    if (allOption) {
+      // Update the button text to show "All"
+      const currentOption = premiumWrapper.querySelector('.current-option');
+      if (currentOption) {
+        currentOption.textContent = 'All';
+        console.log('✅ Set button text to "All"');
+      }
+      
+      // Show all templates
+      showAllTemplates();
+      
+      // Store as current filter
+      window.currentComplexityFilter = 'All';
+      
+      console.log('✅ Default filter set to "All"');
+    } else {
+      console.warn('⚠️ Could not find "All" option to set as default');
+    }
+  }, 1000);
 }
 
 /**
  * Filter templates by complexity
  */
 function filterTemplatesByComplexity(complexity) {
-  console.log('🎯 Filtering templates to:', complexity);
+  console.log('');
+  console.log('═══════════════════════════════════════════');
+  console.log('🎯🎯🎯 FILTERING TEMPLATES TO:', complexity);
+  console.log('═══════════════════════════════════════════');
   
   if (!window.templateComplexityMap) {
     console.error('❌ No templateComplexityMap found!');
@@ -477,37 +556,58 @@ function filterTemplatesByComplexity(complexity) {
   }
   
   console.log('📊 Total templates in map:', window.templateComplexityMap.size);
+  console.log('📋 Map contents:', Array.from(window.templateComplexityMap.entries()).slice(0, 3));
   
   // Try multiple selectors to find templates
-  let templates = document.querySelectorAll('.template-x.dev-mode .template');
-  if (templates.length === 0) {
-    templates = document.querySelectorAll('.template-x .template');
-    console.log('🔍 Using fallback selector');
-  }
+  let templates = document.querySelectorAll('.template-x .template');
   
   console.log('📦 Found templates:', templates.length);
+  
+  if (templates.length === 0) {
+    console.error('❌ No templates found on page!');
+    return;
+  }
   
   let hiddenCount = 0;
   let shownCount = 0;
   let noIdCount = 0;
   
   templates.forEach((template, index) => {
-    // Try multiple ways to find the link
-    const templateLink = template.closest('a') || template.querySelector('a') || template;
+    // Try to find the link in multiple ways
+    let templateLink = template.closest('a.template-card');
+    if (!templateLink) {
+      templateLink = template.querySelector('a.template-card');
+    }
+    if (!templateLink) {
+      templateLink = template.closest('a');
+    }
+    if (!templateLink) {
+      templateLink = template.querySelector('a');
+    }
+    
+    if (!templateLink) {
+      console.warn(`Template ${index}: No link found`);
+      noIdCount++;
+      // Try to keep visible if we can't determine complexity
+      template.style.display = '';
+      return;
+    }
     
     const href = templateLink.href || templateLink.getAttribute('href') || '';
     
     if (!href) {
-      console.warn(`Template ${index} has no href`);
+      console.warn(`Template ${index}: No href found`);
       noIdCount++;
+      template.style.display = '';
       return;
     }
     
-    // Extract template ID
+    // Extract template ID from URL
     const urnMatch = href.match(/urn:aaid:sc:VA6C2:[a-f0-9-]+/);
     if (!urnMatch) {
-      console.warn(`Template ${index} has no URN in href:`, href.substring(0, 50));
+      console.warn(`Template ${index}: No URN in href:`, href.substring(0, 80));
       noIdCount++;
+      template.style.display = '';
       return;
     }
     
@@ -515,41 +615,90 @@ function filterTemplatesByComplexity(complexity) {
     const templateComplexity = window.templateComplexityMap.get(templateId);
     
     if (!templateComplexity) {
-      console.warn(`No complexity found for template:`, templateId);
+      console.warn(`Template ${index}: No complexity for ID:`, templateId.substring(0, 40));
       noIdCount++;
+      template.style.display = '';
       return;
     }
     
+    // Filter by complexity
     if (templateComplexity === complexity) {
-      template.style.display = '';
+      template.style.display = 'block';
+      template.style.opacity = '1';
+      template.style.visibility = 'visible';
+      template.classList.remove('hidden-by-complexity-filter');
       shownCount++;
+      if (index < 3) {
+        console.log(`✅ Showing template ${index}: ${templateId.substring(0, 30)} - ${templateComplexity}`);
+      }
     } else {
       template.style.display = 'none';
+      template.style.opacity = '0';
+      template.style.visibility = 'hidden';
+      template.classList.add('hidden-by-complexity-filter');
       hiddenCount++;
+      if (index < 3) {
+        console.log(`❌ Hiding template ${index}: ${templateId.substring(0, 30)} - ${templateComplexity}`);
+      }
     }
   });
   
-  console.log(`✅ Filtered to ${complexity}: showing ${shownCount}, hiding ${hiddenCount}, no ID ${noIdCount}`);
+  console.log('');
+  console.log('═══════════════════════════════════════════');
+  console.log(`✅✅✅ FILTER COMPLETE: ${complexity}`);
+  console.log(`📊 SHOWN: ${shownCount} | HIDDEN: ${hiddenCount} | NO MATCH: ${noIdCount}`);
+  console.log('═══════════════════════════════════════════');
+  console.log('');
   
   if (shownCount === 0 && hiddenCount === 0) {
-    console.error('❌ No templates were filtered! Check if IDs match.');
+    console.error('❌❌❌ NO TEMPLATES WERE FILTERED! Check if IDs match.');
+    console.log('Debug: First template structure:', templates[0]?.outerHTML.substring(0, 200));
   }
+  
+  // Visual verification after a moment
+  setTimeout(() => {
+    const actuallyVisible = Array.from(templates).filter(t => {
+      const style = window.getComputedStyle(t);
+      return style.display !== 'none';
+    }).length;
+    console.log(`🔍 VERIFICATION: ${actuallyVisible} templates are actually visible in DOM`);
+    if (actuallyVisible !== shownCount) {
+      console.error(`⚠️⚠️⚠️ MISMATCH! Expected ${shownCount} but ${actuallyVisible} are visible!`);
+      console.error('Something is overriding our display properties!');
+    }
+  }, 100);
 }
 
 /**
  * Show all templates
  */
 function showAllTemplates() {
-  let templates = document.querySelectorAll('.template-x.dev-mode .template');
-  if (templates.length === 0) {
-    templates = document.querySelectorAll('.template-x .template');
-  }
+  let templates = document.querySelectorAll('.template-x .template');
   
   console.log('🔍 Showing all templates:', templates.length);
   
+  if (templates.length === 0) {
+    console.error('❌ No templates found to show!');
+    return;
+  }
+  
   templates.forEach((template) => {
-    template.style.display = '';
+    template.style.display = 'block';
+    template.style.opacity = '1';
+    template.style.visibility = 'visible';
+    template.classList.remove('hidden-by-complexity-filter');
   });
+  
+  console.log('✅ All templates now visible');
+  
+  // Verify first few are actually visible
+  setTimeout(() => {
+    const visibleCount = Array.from(templates).filter(t => {
+      const computed = window.getComputedStyle(t);
+      return computed.display !== 'none';
+    }).length;
+    console.log(`✅ Verified: ${visibleCount} templates are actually visible`);
+  }, 100);
 }
 
 /**
