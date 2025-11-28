@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Template Grading Demo - Adobe Express</title>
+  <link rel="stylesheet" href="../code/blocks/template-grading/template-grading.css">
+</head>
+<body>
+  <main>
+    <div class="section">
+      <h1 style="text-align: center; padding: 40px 0 0;">Adobe Express Templates</h1>
+      <p style="text-align: center; color: #666; margin-bottom: 20px;">
+        Discover professionally designed templates powered by AI
+      </p>
+      
+      <!-- Template Grading Block with default "resume" query -->
+      <div class="template-grading">
+        <div>resume</div>
+      </div>
+    </div>
+  </main>
+  
+  <script type="module">
+    import decorate from '../code/blocks/template-grading/template-grading.js';
+    
+    // Initialize the block
+    const block = document.querySelector('.template-grading');
+    if (block) {
+      decorate(block);
+    }
+  </script>
+</body>
+</html>
+

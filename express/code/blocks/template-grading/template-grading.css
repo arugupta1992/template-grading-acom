@@ -1,0 +1,224 @@
+/* Template Grading Block Styles */
+/* Integrated from template-grading project */
+
+.template-grading-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.template-grading-heading {
+  font-family: 'Adobe Clean', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+  font-weight: 800;
+  font-size: 36px;
+  margin: 0 0 32px;
+  color: #2c2c2c;
+}
+
+.template-grading-grid {
+  column-width: 200px;
+  column-gap: 18px;
+  padding: 0;
+}
+
+.template-grading-item {
+  break-inside: avoid;
+  margin: 0 0 18px 0;
+  display: inline-block;
+  width: 100%;
+  position: relative;
+}
+
+.template-grading-card {
+  display: block;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  transition: transform 0.4s ease, box-shadow 0.4s ease, z-index 0s;
+  transform: scale(1);
+  text-decoration: none;
+}
+
+.template-grading-card:hover {
+  transform: scale(1.09);
+  z-index: 10;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+.template-grading-thumb {
+  position: relative;
+  background: #f5f5f5;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.template-grading-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.template-grading-complexity {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  letter-spacing: 0.04em;
+}
+
+.template-grading-meta {
+  padding: 10px 12px 12px;
+  display: none;
+}
+
+.template-grading-cta-scrim {
+  position: absolute;
+  inset: 0 0 0 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  border-radius: 16px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.template-grading-card:hover .template-grading-cta-scrim {
+  opacity: 1;
+}
+
+.template-grading-cta-wrap {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.template-grading-card:hover .template-grading-cta-wrap {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.template-grading-cta-button {
+  opacity: 0.90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 100px;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(180deg, #8e2de2, #4a00e0);
+  box-shadow: 0 4px 14px rgba(142, 45, 226, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+}
+
+.template-grading-cta-button:hover {
+  opacity: 1;
+}
+
+.template-grading-cta-button:active {
+  transform: translateY(1px);
+}
+
+.template-grading-loading {
+  text-align: center;
+  padding: 64px 0;
+}
+
+.template-grading-spinner {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(160, 32, 255, 0.1);
+  border-top-color: #a200ff;
+  border-radius: 50%;
+  animation: template-grading-spinner-rotation 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes template-grading-spinner-rotation {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.template-grading-loading-text {
+  font-family: 'Adobe Clean', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.template-grading-empty {
+  text-align: center;
+  color: rgba(0, 0, 0, 0.5);
+  padding: 32px 0;
+  font-size: 16px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .template-grading-heading {
+    font-size: 28px;
+  }
+
+  .template-grading-container {
+    padding: 32px 16px;
+  }
+
+  .template-grading-grid {
+    column-width: 160px;
+    column-gap: 12px;
+  }
+
+  .template-grading-item {
+    margin: 0 0 12px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .template-grading-heading {
+    font-size: 24px;
+  }
+
+  .template-grading-grid {
+    column-width: 140px;
+    column-gap: 10px;
+  }
+
+  .template-grading-cta-button {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+}
+
