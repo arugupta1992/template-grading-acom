@@ -104,9 +104,9 @@ function renderTemplates(grid, templates) {
  * @param {HTMLElement} block - The block element to decorate
  */
 export default async function decorate(block) {
-  // Get query from block content or use default "resume"
+  // Get query from block content or use default "invitation"
   const queryElement = block.querySelector('div');
-  const query = queryElement?.textContent.trim() || 'resume';
+  const query = queryElement?.textContent.trim() || 'invitation';
   
   // Clear the block
   block.innerHTML = '';

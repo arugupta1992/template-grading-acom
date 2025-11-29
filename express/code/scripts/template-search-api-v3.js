@@ -404,8 +404,8 @@ export async function fetchTemplates(props) {
     // Use template-grading API
     const { searchTemplates } = await import('./template-grading-service.js');
     
-    // Get query from props or use default "resume"
-    const query = props.filters?.tasks?.replace(/[()]/g, '') || 'resume';
+    // Get query from props or use default "invitation"
+    const query = props.filters?.tasks?.replace(/[()]/g, '') || 'invitation';
     console.log('📝 Query extracted:', query);
     
     // Initialize global complexity map for dev mode

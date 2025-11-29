@@ -48,7 +48,7 @@ function estimateDimensions() {
 
 /**
  * Searches templates by topic
- * @param {string} query - Search query (e.g., "resume")
+ * @param {string} query - Search query (e.g., "invitation")
  * @returns {Promise<TemplateItem[]>}
  */
 export async function searchTemplates(query) {

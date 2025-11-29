@@ -131,8 +131,8 @@ export function injectTemplateGradingStyles() {
     }
     
     .template-x.dev-mode .template-x-inner-wrapper {
-      column-width: 200px;
-      column-gap: 18px;
+      /* column-width: 200px; */
+      /* column-gap: 18px; */
       padding: 16px 24px;
     }
     
@@ -545,7 +545,7 @@ function filterTemplatesByComplexity(complexity) {
     }
     
     if (templateComplexity === complexity) {
-      template.style.display = 'block';
+      // template.style.display = 'block';
       template.style.opacity = '1';
       template.style.visibility = 'visible';
       template.classList.remove('hidden-by-complexity-filter');
@@ -601,7 +601,7 @@ function showAllTemplates() {
   }
   
   templates.forEach((template) => {
-    template.style.display = 'block';
+    // template.style.display = 'block';
     template.style.opacity = '1';
     template.style.visibility = 'visible';
     template.classList.remove('hidden-by-complexity-filter');
